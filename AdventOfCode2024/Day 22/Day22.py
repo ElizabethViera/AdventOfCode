@@ -23,6 +23,37 @@ def get_secret(n: int) -> int:  # -> Any:
     return pruned_three
 
 
+secrets_dict = dict()
+for num in nums:
+    secret = int(num)
+    num_list = [secret]
+    for i in range(2000):
+        secret = get_secret(secret)
+        num_list.append(secret)
+    secrets_dict[num] = num_list
+
+ones_dict = dict()
+for num in nums:
+    ones_list = []
+    for s in secrets_dict[num]:
+        ones_list.append(s % 10)
+    ones_dict[num] = ones_list
+
+diffs = dict()
+for num in nums:
+    diff_list = []
+    for i, o in enumerate(ones_dict[num][1:]):
+        diff_list.append(ones_dict[num][i + 1] - ones_dict[num][i])
+    diffs[num] = diff_list
+
+diff_combos = dict()
+for num in nums:
+    combo_set = set()
+    for i in range(1997):
+        combo_set.add(tuple(diffs[num][i : i + 4]))
+    diff_combos[num] = combo_set
+
+
 result = 0
 
 from itertools import product
@@ -38,25 +69,21 @@ for i, combo in enumerate(combos):
         print(i // 1000)
     banana_sale_total = 0
     for num in nums:
+        if combo not in diff_combos[num]:
+            continue
         last_four = [-30, -30, -30, -30]
         # run each secret generation until you get to 2000 or have found the combo in the last four, pop and push from last_four for sliding window type behavior
         # sell as soon as condition says to
         # add to banana_sale_total
-        secret = int(num)
-        ones = secret % 10
         for i in range(2000):
-            new_secret = get_secret(secret)
-            new_ones = new_secret % 10
-            diff = new_ones - ones
             last_four = last_four[1:]
-            last_four.append(diff)
+            last_four.append(diffs[num][i])
             if tuple(last_four) == combo:
-                banana_sale_total += new_ones
+                banana_sale_total += ones_dict[num][i + 1]
                 break
-            secret, ones = new_secret, new_ones
     if banana_sale_total > best_banana_sale_total:  # noqa: PLR1730
         best_banana_sale_total = banana_sale_total
-        print("best bananas so far:", best_banana_sale_total)
+        print("best bananas so far:", best_banana_sale_total, combo)
 print(best_banana_sale_total)
 
 # for num in nums:
