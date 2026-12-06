@@ -10,13 +10,20 @@ def makeString(l: str, soFar: str):
     else:
         return [makeString(l[1:], soFar + x) for x in "roygbv"]
 
-def buildUpToString(goalSet):
-    
-    
+
+def min_letters(s: set[str]):
+    smallest = 7
+    for word in s:
+        if len(set(word)) < smallest:
+            smallest = len(set(word))
+            best = set(word)
+    return smallest, best
+
+
 import re
 
 total = 0
-for line in arr[:2]:
+for line in arr:
     result = str(makeString(line, ""))
     stripped = re.sub(r"[\[\]']", "", result)
     flattened_result = stripped.split(", ")
@@ -26,5 +33,5 @@ for line in arr[:2]:
         total += 1
         continue
     else:
-        #dynamic programming babyyyy
-        
+        length, minimal_letters = min_letters(set_of_flattened_result)
+        print(minimal_letters)
