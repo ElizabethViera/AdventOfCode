@@ -1,14 +1,5 @@
 listsContents = open("AdventOfCode2026/Day 4/input.txt")
-arr = listsContents.read().split("\n")
-
-
-def makeString(l: str, soFar: str):
-    if len(l) == 0:
-        return soFar
-    if l[0] != "?":
-        return makeString(l[1:], soFar + l[0])
-    else:
-        return [makeString(l[1:], soFar + x) for x in "roygbv"]
+arr = listsContents.read().strip("\n")
 
 
 def min_letters(s: set[str]):
@@ -20,18 +11,65 @@ def min_letters(s: set[str]):
     return smallest, best
 
 
-import re
+def onlyHasLetters(s: str, mins: set[str]):
+    for c in s:
+        if c not in mins:
+            return False
+    return True
+
+
+def getBestSubstring(s):
+    soFar = ""
+    for c in s:
+        soFar += c
+        attempt = (soFar * (len(s) // len(soFar) + 1))[: len(s)]
+        if attempt == s:
+            return soFar
+    return s
+
+
+def getBestFromSmallBatch(batch: set[str], length: int):
+    bestLength = length
+    bestSubstring = ""
+    for s in batch:
+        bestSubstringOfS = getBestSubstring(s)
+        if len(bestSubstringOfS) <= bestLength:
+            bestSubstring = bestSubstringOfS
+            bestLength = len(bestSubstringOfS)
+    return bestSubstring
+
+
+def allQuestionMarks(s: str):
+    return all(c == "?" for c in s)
+
+
+from itertools import product
 
 total = 0
-for line in arr:
-    result = str(makeString(line, ""))
-    stripped = re.sub(r"[\[\]']", "", result)
-    flattened_result = stripped.split(", ")
-    # flattened_result = an array of strings that match the line
-    set_of_flattened_result = set(flattened_result)
-    if len(set_of_flattened_result) == 1:
+
+for line in [arr]:
+    # print(i)
+    if allQuestionMarks(line):
         total += 1
-        continue
     else:
-        length, minimal_letters = min_letters(set_of_flattened_result)
-        print(minimal_letters)
+        allPossibleFullStrings = list(
+            product(
+                *[
+                    [c] if c in "roygbv" else ["r", "o", "y", "g", "b", "v"]
+                    for c in line
+                ]
+            )
+        )
+        allPossibleFullStrings = ["".join(t) for t in allPossibleFullStrings]
+        print("possibleFullStrings")
+        setOfPossibleFullStrings = set(allPossibleFullStrings)
+        # length, minimal_letters = min_letters(setOfPossibleFullStrings)
+        # print()
+        # minus_min_letters = set(
+        #     {x for x in setOfPossibleFullStrings if onlyHasLetters(x, minimal_letters)}
+        # )
+        bestSubstring = getBestFromSmallBatch(setOfPossibleFullStrings, len(line))
+        # print(bestSubstring)
+        total += len(bestSubstring)
+        # print(bestSubstring, ": ", line)
+print(total)
